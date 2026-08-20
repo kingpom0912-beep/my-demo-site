@@ -1,285 +1,263 @@
 "use client";
+
 import React, { useState } from "react";
-
-type Category = "bakelite" | "kahram" | "stones" | "torab_kahram";
-type PaymentMethod = "whatsapp" | "email" | "apple_pay" | "paypal";
-
-interface Product {
-  id: string;
-  name: string;
-  price: number;
-  image: string;
-  category: Category;
-  description: string;
-}
+import { 
+  ShieldCheck, 
+  Server, 
+  Cpu, 
+  Code2, 
+  Sparkles, 
+  MessageSquare, 
+  ExternalLink, 
+  ChevronRight, 
+  Globe, 
+  CheckCircle2,
+  Terminal,
+  Layers
+} from "lucide-react";
 
 export default function Home() {
-  const [activeCategory, setActiveCategory] = useState<Category>("bakelite");
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [cart, setCart] = useState<{ product: Product; quantity: number }[]>([]);
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("whatsapp");
-  
-  // بيانات العميل للطلب
-  const [customerName, setCustomerName] = useState("");
-  const [customerPhone, setCustomerPhone] = useState("");
-  const [customerAddress, setCustomerAddress] = useState("");
+  const [activeTab, setActiveTab] = useState("all");
 
-  const products: Product[] = [
-    {
-      id: "b1",
-      name: "مسباح بكلايت فاخر",
-      price: 5,
-      image: "/misbaha.jpg",
-      category: "bakelite",
-      description: "مسباح بكلايت بلون وأناقة متميزة لخامة البكلايت الأصيلة.",
-    },
-    {
-      id: "k1",
-      name: "مسباح كهرب أصلي",
-      price: 5,
-      image: "/misbaha.jpg",
-      category: "kahram",
-      description: "مسباح من خامة الكهرم الطبيعي الفاخر بتفاصيل ممتازة.",
-    },
-    {
-      id: "s1",
-      name: "مسباح أحجار كريمة",
-      price: 5,
-      image: "/misbaha.jpg",
-      category: "stones",
-      description: "مسباح مصنع من أحجار كريمة طبيعية ممتازة وقصة احترافية.",
-    },
-    {
-      id: "tk1",
-      name: "مسباح تراب الكهرم",
-      price: 5,
-      image: "/misbaha.jpg",
-      category: "torab_kahram",
-      description: "مسباح تراب الكهرم الفاخر برائحة وخامة زكية ومظهر أنيق.",
-    },
+  const stats = [
+    { label: "المشاريع المكتملة", value: "+50" },
+    { label: "نسبة استقرار السيرفرات", value: "99.9%" },
+    { label: "العملاء والشركاء", value: "+120" },
+    { label: "سنوات الخبرة", value: "4+" },
   ];
 
-  const MY_WHATSAPP_NUMBER = "966500000000";
-  const MY_EMAIL = "nassermulla007@gmail.com";
-
-  const addToCart = (product: Product) => {
-    const existingIndex = cart.findIndex((item) => item.product.id === product.id);
-    if (existingIndex > -1) {
-      const updatedCart = [...cart];
-      updatedCart[existingIndex].quantity += 1;
-      setCart(updatedCart);
-    } else {
-      setCart([...cart, { product, quantity: 1 }]);
+  const services = [
+    {
+      icon: <Server className="w-8 h-8 text-blue-400" />,
+      title: "تطوير وإدارة سيرفرات FiveM",
+      description: "بناء سيرفرات FiveM متكاملة وبنية تحتية قوية ومستقرة، برمجة السكربتات الخاصة المخصصة وسيرفرات الـ Roleplay الاحترافية.",
+      tags: ["FiveM", "QB-Core", "txAdmin", "Lua"]
+    },
+    {
+      icon: <ShieldCheck className="w-8 h-8 text-indigo-400" />,
+      title: "الحماية والتحسين (Optimization)",
+      description: "تحسين أداء السيرفرات والتطبيقات لضمان أعلى FPS وأقل Ping، مع حماية متقدمة ضد الهجمات الثغرات.",
+      tags: ["Performance", "Security", "Anti-Cheat"]
+    },
+    {
+      icon: <Code2 className="w-8 h-8 text-cyan-400" />,
+      title: "تطوير مواقع الويب والتطبيقات",
+      description: "تصميم وتطوير لوحات تحكم ومواقع ويب حديثة وسريعة متصلة بقواعد البيانات لتسهيل إدارة مشاريعك.",
+      tags: ["Next.js", "React", "Tailwind CSS", "TypeScript"]
     }
-    alert(`تمت إضافة "${product.name}" إلى السلة!`);
-  };
-
-  const removeFromCart = (productId: string) => {
-    setCart(cart.filter((item) => item.product.id !== productId));
-  };
-
-  const totalPrice = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-
-  const handleCheckout = () => {
-    if (!customerName || !customerPhone) {
-      alert("يرجى إدخال الاسم ورقم التواصل قبل متابعة الطلب.");
-      return;
-    }
-
-    if (paymentMethod === "whatsapp") {
-      let itemsText = cart
-        .map((item) => `• ${item.product.name} (العدد: ${item.quantity}) - ${item.product.price * item.quantity} ريال`)
-        .join("%0A");
-
-      let message = `*طلب جديد من المتجر* 🛒%0A%0A` +
-        `*الاسم:* ${customerName}%0A` +
-        `*رقم الجوال:* ${customerPhone}%0A` +
-        `*العنوان:* ${customerAddress || "لم يحدد"}%0A%0A` +
-        `*المنتجات:*%0A${itemsText}%0A%0A` +
-        `*المبلغ الإجمالي:* ${totalPrice} ريال سعودي`;
-
-      window.open(`https://wa.me/${MY_WHATSAPP_NUMBER}?text=${message}`, "_blank");
-    } else if (paymentMethod === "email") {
-      let itemsText = cart
-        .map((item) => `- ${item.product.name} (العدد: ${item.quantity}) - ${item.product.price * item.quantity} ريال`)
-        .join("\n");
-
-      let subject = encodeURIComponent(`طلب جديد - ${customerName}`);
-      let body = encodeURIComponent(
-        `تفاصيل الطلب:\n\nالاسم: ${customerName}\nالجوال: ${customerPhone}\nالعنوان: ${customerAddress}\n\nالمنتجات:\n${itemsText}\n\nالمبلغ الإجمالي: ${totalPrice} ريال`
-      );
-
-      window.location.href = `mailto:${MY_EMAIL}?subject=${subject}&body=${body}`;
-    } else if (paymentMethod === "paypal") {
-      // ربط إرسال إلى PayPal me أو بوابة PayPal
-      alert(`سيتم توجيهك للدفع عبر PayPal بمبلغ ${totalPrice} ريال.`);
-      window.open(`https://www.paypal.com`, "_blank");
-    } else if (paymentMethod === "apple_pay") {
-      alert("الدفع عبر Apple Pay يكتمل عند ربط بوابة الدفع (مثل Tap أو Moyasar).");
-    }
-  };
-
-  const filteredProducts = products.filter((p) => p.category === activeCategory);
-
-  const getCategoryTitle = (cat: Category) => {
-    switch (cat) {
-      case "bakelite": return "قسم البكلايت";
-      case "kahram": return "قسم الكهرم";
-      case "stones": return "قسم الأحجار";
-      case "torab_kahram": return "قسم تراب الكهرم";
-    }
-  };
+  ];
 
   return (
-    <div className="min-h-screen bg-[#4A0E17] text-[#D4AF37] font-sans" dir="rtl">
-      {/* الهيدر */}
-      <header className="flex justify-between items-center px-6 py-4 border-b border-[#D4AF37]/40 bg-[#2D080E] sticky top-0 z-40 shadow-lg">
-        <button onClick={() => setIsMenuOpen(true)} className="text-[#D4AF37] p-2 text-2xl hover:bg-[#D4AF37]/10 rounded-lg transition">
-          ☰
-        </button>
-        <h1 className="text-2xl font-bold text-[#F3E5AB]">متجر المسابيح الفاخرة</h1>
-        <button onClick={() => setIsCartOpen(true)} className="relative bg-gradient-to-r from-[#D4AF37] to-[#AA7C11] text-[#2D080E] px-5 py-2 rounded-xl font-bold hover:brightness-110 transition shadow-md flex items-center gap-2">
-          🛒 السلة
-          {cart.length > 0 && (
-            <span className="bg-[#4A0E17] text-[#F3E5AB] text-xs px-2 py-0.5 rounded-full border border-[#D4AF37]">
-              {cart.reduce((a, b) => a + b.quantity, 0)}
+    <div className="min-h-screen bg-[#0b0f17] text-slate-100 font-sans selection:bg-blue-500 selection:text-white dir-rtl" dir="rtl">
+      
+      {/* Background Glows */}
+      <div className="fixed top-0 right-1/4 w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="fixed bottom-0 left-1/4 w-[500px] h-[500px] bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none" />
+
+      {/* Header / Navbar */}
+      <header className="sticky top-0 z-50 backdrop-blur-md bg-[#0b0f17]/80 border-b border-slate-800/60">
+        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center font-bold text-white shadow-lg shadow-blue-500/20">
+              AN
+            </div>
+            <span className="text-xl font-bold tracking-wide bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+              ABU NASSER
             </span>
-          )}
-        </button>
+          </div>
+
+          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+            <a href="#about" className="hover:text-blue-400 transition-colors">من نحن</a>
+            <a href="#services" className="hover:text-blue-400 transition-colors">الخدمات</a>
+            <a href="#stats" className="hover:text-blue-400 transition-colors">الإحصائيات</a>
+            <a href="#contact" className="hover:text-blue-400 transition-colors">تواصل معنا</a>
+          </nav>
+
+          <a 
+            href="#contact" 
+            className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm shadow-lg shadow-blue-600/25 transition-all hover:scale-[1.02] active:scale-[0.98]"
+          >
+            ابدأ مشروعك
+          </a>
+        </div>
       </header>
 
-      {/* القائمة الجانبية */}
-      {isMenuOpen && (
-        <div className="fixed inset-0 bg-black/80 z-50 flex">
-          <div className="w-72 bg-[#2D080E] border-l border-[#D4AF37]/40 h-full p-6 flex flex-col gap-6 shadow-2xl">
-            <div className="flex justify-between items-center border-b border-[#D4AF37]/30 pb-4">
-              <h2 className="text-xl font-bold text-[#F3E5AB]">الأقسام</h2>
-              <button onClick={() => setIsMenuOpen(false)} className="text-[#D4AF37] text-2xl font-bold">✕</button>
-            </div>
-            <button onClick={() => { setActiveCategory("bakelite"); setIsMenuOpen(false); }} className={`text-right text-lg py-3 px-4 rounded-xl ${activeCategory === "bakelite" ? "bg-[#D4AF37] text-[#2D080E] font-bold" : "text-[#F3E5AB]"}`}>📿 قسم البكلايت</button>
-            <button onClick={() => { setActiveCategory("kahram"); setIsMenuOpen(false); }} className={`text-right text-lg py-3 px-4 rounded-xl ${activeCategory === "kahram" ? "bg-[#D4AF37] text-[#2D080E] font-bold" : "text-[#F3E5AB]"}`}>✨ قسم الكهرم</button>
-            <button onClick={() => { setActiveCategory("stones"); setIsMenuOpen(false); }} className={`text-right text-lg py-3 px-4 rounded-xl ${activeCategory === "stones" ? "bg-[#D4AF37] text-[#2D080E] font-bold" : "text-[#F3E5AB]"}`}>💎 قسم الأحجار</button>
-            <button onClick={() => { setActiveCategory("torab_kahram"); setIsMenuOpen(false); }} className={`text-right text-lg py-3 px-4 rounded-xl ${activeCategory === "torab_kahram" ? "bg-[#D4AF37] text-[#2D080E] font-bold" : "text-[#F3E5AB]"}`}>🏺 قسم تراب الكهرم</button>
+      {/* Hero Section */}
+      <section id="about" className="relative pt-24 pb-20 px-6 max-w-7xl mx-auto text-center md:text-right flex flex-col md:flex-row items-center justify-between gap-12">
+        <div className="flex-1 space-y-6">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-semibold uppercase tracking-wider">
+            <Sparkles className="w-3.5 h-3.5" />
+            حلول برمجية وسيرفرات متكاملة
           </div>
-          <div className="flex-1" onClick={() => setIsMenuOpen(false)} />
-        </div>
-      )}
 
-      {/* المنتجات */}
-      <main className="p-6 max-w-5xl mx-auto">
-        <div className="text-center my-8">
-          <h2 className="text-3xl font-extrabold text-[#F3E5AB] mb-2">{getCategoryTitle(activeCategory)}</h2>
-          <div className="w-24 h-1 bg-[#D4AF37] mx-auto rounded-full"></div>
+          <h1 className="text-4xl md:text-6xl font-extrabold leading-tight text-white">
+            نحول أفكارك إلى <br />
+            <span className="bg-gradient-to-r from-blue-400 via-indigo-300 to-cyan-400 bg-clip-text text-transparent">
+              واقع رقمي احترافي
+            </span>
+          </h1>
+
+          <p className="text-slate-400 text-lg max-w-2xl leading-relaxed">
+            متخصصون في تطوير وبناء سيرفرات FiveM المخصصة، وتطوير الأنظمة والتطبيقات السريعة ذات الكفاءة العالية مع إعطاء الأولوية القصوى للأداء والحماية.
+          </p>
+
+          <div className="flex flex-wrap gap-4 pt-4 justify-center md:justify-start">
+            <a 
+              href="#services" 
+              className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold flex items-center gap-2 shadow-xl shadow-blue-600/20 hover:shadow-blue-600/40 transition-all hover:-translate-y-0.5"
+            >
+              استكشف خدماتنا
+              <ChevronRight className="w-4 h-4 rotate-180" />
+            </a>
+            <a 
+              href="#contact" 
+              className="px-7 py-3.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 text-slate-200 font-semibold transition-all hover:-translate-y-0.5"
+            >
+              تواصل مباشر
+            </a>
+          </div>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8 max-w-3xl mx-auto">
-          {filteredProducts.map((product) => (
-            <div key={product.id} className="bg-[#2D080E] border border-[#D4AF37]/50 rounded-2xl overflow-hidden shadow-2xl flex flex-col justify-between">
-              <div className="relative h-64 w-full bg-[#1A0508]">
-                <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
+        {/* Visual Dashboard Card */}
+        <div className="flex-1 w-full max-w-lg">
+          <div className="relative rounded-2xl bg-gradient-to-b from-slate-800/80 to-slate-900/90 p-6 border border-slate-700/50 shadow-2xl backdrop-blur-xl">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-700/60 mb-6">
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-red-500/80" />
+                <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
+                <div className="w-3 h-3 rounded-full bg-green-500/80" />
               </div>
-              <div className="p-6 flex flex-col flex-1 justify-between">
-                <div>
-                  <h3 className="text-2xl font-bold text-[#F3E5AB] mb-2">{product.name}</h3>
-                  <p className="text-[#D4AF37]/80 text-sm mb-4 leading-relaxed">{product.description}</p>
+              <span className="text-xs font-mono text-slate-400">system_status.active</span>
+            </div>
+
+            <div className="space-y-4">
+              <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-blue-500/10 text-blue-400">
+                    <Server className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-semibold text-white">FiveM Server Core</h4>
+                    <p className="text-xs text-slate-400">Optimized Framework</p>
+                  </div>
                 </div>
-                <div className="flex items-center justify-between border-t border-[#D4AF37]/20 pt-4 mt-2">
-                  <span className="text-2xl font-black text-[#F3E5AB]">{product.price} ريال</span>
-                  <button onClick={() => addToCart(product)} className="bg-gradient-to-r from-[#D4AF37] to-[#AA7C11] text-[#2D080E] font-bold py-2.5 px-6 rounded-xl shadow-md">
-                    إضافة للسلة 🛒
-                  </button>
+                <span className="px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
+                  متصل 100%
+                </span>
+              </div>
+
+              <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-400">
+                    <Cpu className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-semibold text-white">استهلاك الموارد</h4>
+                    <p className="text-xs text-slate-400">CPU: 12% | RAM: 2.4 GB</p>
+                  </div>
                 </div>
+                <span className="px-2.5 py-1 rounded-md bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-medium">
+                  ممتاز
+                </span>
+              </div>
+
+              <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-cyan-500/10 text-cyan-400">
+                    <ShieldCheck className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-semibold text-white">نظام الحماية والأمان</h4>
+                    <p className="text-xs text-slate-400">DDoS Protection Active</p>
+                  </div>
+                </div>
+                <span className="px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
+                  محمي
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Stats Section */}
+      <section id="stats" className="py-12 border-y border-slate-800/60 bg-slate-950/40">
+        <div className="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8">
+          {stats.map((stat, index) => (
+            <div key={index} className="text-center space-y-1">
+              <h3 className="text-3xl md:text-4xl font-extrabold text-white bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent">
+                {stat.value}
+              </h3>
+              <p className="text-slate-400 text-sm font-medium">{stat.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Services Section */}
+      <section id="services" className="py-24 max-w-7xl mx-auto px-6 space-y-16">
+        <div className="text-center space-y-4 max-w-2xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold text-white">خدماتنا الاحترافية</h2>
+          <p className="text-slate-400">نقدم حلولاً تكنولوجية متكاملة مصممة خصيصاً لتلبية تطلعاتك وإعطاء مشروعك القوة والموثوقية.</p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-8">
+          {services.map((service, idx) => (
+            <div 
+              key={idx} 
+              className="group p-8 rounded-2xl bg-slate-900/60 border border-slate-800/80 hover:border-blue-500/50 transition-all duration-300 hover:-translate-y-1 shadow-lg hover:shadow-blue-500/10 flex flex-col justify-between"
+            >
+              <div className="space-y-6">
+                <div className="p-3.5 rounded-xl bg-slate-800/80 w-fit group-hover:scale-110 transition-transform">
+                  {service.icon}
+                </div>
+                <h3 className="text-xl font-bold text-white group-hover:text-blue-400 transition-colors">
+                  {service.title}
+                </h3>
+                <p className="text-slate-400 text-sm leading-relaxed">
+                  {service.description}
+                </p>
+              </div>
+
+              <div className="pt-6 mt-6 border-t border-slate-800/60 flex flex-wrap gap-2">
+                {service.tags.map((tag, tIdx) => (
+                  <span key={tIdx} className="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 text-xs">
+                    {tag}
+                  </span>
+                ))}
               </div>
             </div>
           ))}
         </div>
-      </main>
+      </section>
 
-      {/* نافذة السلة والشراء */}
-      {isCartOpen && (
-        <div className="fixed inset-0 bg-black/85 z-50 flex justify-center items-center p-4">
-          <div className="bg-[#2D080E] border border-[#D4AF37] p-6 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
-            <div className="flex justify-between items-center border-b border-[#D4AF37]/30 pb-3 mb-4">
-              <h3 className="text-xl font-bold text-[#F3E5AB]">سلة الشراء والدفع</h3>
-              <button onClick={() => setIsCartOpen(false)} className="text-[#D4AF37] text-xl font-bold">✕</button>
-            </div>
+      {/* Contact Section */}
+      <section id="contact" className="py-20 px-6 max-w-5xl mx-auto">
+        <div className="rounded-3xl bg-gradient-to-r from-blue-900/40 via-indigo-900/30 to-slate-900/80 border border-blue-500/20 p-8 md:p-14 text-center space-y-8 relative overflow-hidden">
+          <div className="space-y-3 max-w-2xl mx-auto">
+            <h2 className="text-3xl md:text-4xl font-bold text-white">جاهز لبدء مشروعك القادم؟</h2>
+            <p className="text-slate-300">تواصل معنا اليوم للحديث عن تفاصيل مشروعك والحصول على استشارة متخصصة.</p>
+          </div>
 
-            {cart.length === 0 ? (
-              <p className="text-[#D4AF37]/60 text-center py-8">السلة فارغة حالياً.</p>
-            ) : (
-              <>
-                <ul className="flex flex-col gap-3 mb-4 max-h-40 overflow-y-auto pr-1">
-                  {cart.map((item) => (
-                    <li key={item.product.id} className="bg-[#4A0E17] p-3 rounded-xl flex justify-between items-center border border-[#D4AF37]/30">
-                      <div>
-                        <p className="font-bold text-[#F3E5AB] text-sm">{item.product.name}</p>
-                        <p className="text-xs text-[#D4AF37]/80">العدد: {item.quantity}</p>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <span className="text-[#F3E5AB] font-extrabold">{item.product.price * item.quantity} ريال</span>
-                        <button onClick={() => removeFromCart(item.product.id)} className="text-red-400 text-xs font-bold">حذف</button>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="border-t border-[#D4AF37]/40 pt-3 mb-4 flex justify-between items-center">
-                  <span className="font-bold text-lg text-[#F3E5AB]">المبلغ الإجمالي:</span>
-                  <span className="text-2xl font-black text-[#D4AF37]">{totalPrice} ريال</span>
-                </div>
-
-                {/* البيانات */}
-                <div className="space-y-3 mb-4 bg-[#4A0E17]/50 p-4 rounded-xl border border-[#D4AF37]/20">
-                  <h4 className="text-sm font-bold text-[#F3E5AB]">بيانات العميل:</h4>
-                  <input type="text" placeholder="الاسم الكامل" value={customerName} onChange={(e) => setCustomerName(e.target.value)} className="w-full bg-[#2D080E] border border-[#D4AF37]/40 rounded-lg p-2.5 text-sm text-[#F3E5AB]" />
-                  <input type="text" placeholder="رقم الجوال" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} className="w-full bg-[#2D080E] border border-[#D4AF37]/40 rounded-lg p-2.5 text-sm text-[#F3E5AB]" />
-                  <input type="text" placeholder="العنوان" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} className="w-full bg-[#2D080E] border border-[#D4AF37]/40 rounded-lg p-2.5 text-sm text-[#F3E5AB]" />
-                </div>
-
-                {/* اختيار طريقة الدفع */}
-                <div className="mb-6 space-y-2">
-                  <h4 className="text-sm font-bold text-[#F3E5AB] mb-2">اختر طريقة الدفع:</h4>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      onClick={() => setPaymentMethod("whatsapp")}
-                      className={`p-3 rounded-xl border text-xs font-bold transition ${paymentMethod === "whatsapp" ? "bg-emerald-600 text-white border-white" : "bg-[#4A0E17] text-[#F3E5AB] border-[#D4AF37]/30"}`}
-                    >
-                      💬 واتساب
-                    </button>
-                    <button
-                      onClick={() => setPaymentMethod("apple_pay")}
-                      className={`p-3 rounded-xl border text-xs font-bold transition ${paymentMethod === "apple_pay" ? "bg-black text-white border-white" : "bg-[#4A0E17] text-[#F3E5AB] border-[#D4AF37]/30"}`}
-                    >
-                      🍎 Apple Pay
-                    </button>
-                    <button
-                      onClick={() => setPaymentMethod("paypal")}
-                      className={`p-3 rounded-xl border text-xs font-bold transition ${paymentMethod === "paypal" ? "bg-blue-600 text-white border-white" : "bg-[#4A0E17] text-[#F3E5AB] border-[#D4AF37]/30"}`}
-                    >
-                      🅿️ PayPal
-                    </button>
-                    <button
-                      onClick={() => setPaymentMethod("email")}
-                      className={`p-3 rounded-xl border text-xs font-bold transition ${paymentMethod === "email" ? "bg-[#D4AF37] text-[#2D080E] border-white" : "bg-[#4A0E17] text-[#F3E5AB] border-[#D4AF37]/30"}`}
-                    >
-                      ✉️ الإيميل
-                    </button>
-                  </div>
-                </div>
-
-                {/* زر تأكيد الشراء */}
-                <button
-                  onClick={handleCheckout}
-                  className="w-full bg-gradient-to-r from-[#D4AF37] to-[#AA7C11] text-[#2D080E] font-black py-3 rounded-xl transition shadow-lg text-lg"
-                >
-                  تأكيد وإتمام الطلب ({totalPrice} ريال)
-                </button>
-              </>
-            )}
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <a 
+              href="https://discord.gg" 
+              target="_blank" 
+              rel="noreferrer" 
+              className="px-8 py-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold shadow-lg shadow-blue-600/30 transition-all hover:scale-105 flex items-center gap-2"
+            >
+              <MessageSquare className="w-5 h-5" />
+              تواصل عبر الديسكورد
+            </a>
           </div>
         </div>
-      )}
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-slate-800/80 py-8 text-center text-slate-500 text-sm">
+        <p>© {new Date().getFullYear()} ABU NASSER. جميع الحقوق محفوظة.</p>
+      </footer>
+
     </div>
   );
 }
